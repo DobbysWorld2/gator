@@ -37,6 +37,19 @@ func handlerAddFeed(s *state, cmd command) error {
 		return fmt.Errorf("create feed: %w", err)
 	}
 
-	fmt.Printf("%+v\n", feed)
+	followParams := database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		CreatedAt: now,
+		UpdatedAt: now,
+		UserID:    user.ID,
+		FeedID:    feed.ID,
+	}
+
+	follow, err := s.db.CreateFeedFollow(ctx, followParams)
+	if err != nil {
+		return fmt.Errorf("create feed follow: %w", err)
+	}
+
+	fmt.Printf("%s is followed by %s\n", follow.FeedName, follow.UserName)
 	return nil
 }
