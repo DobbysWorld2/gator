@@ -35,3 +35,14 @@ type FeedFollow struct {
 	UserID    uuid.UUID
 	FeedID    uuid.UUID
 }
+
+type Post struct {
+	ID          uuid.UUID
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	Title       string
+	URL         string
+	Description string
+	PublishedAt time.Time
+	FeedID      uuid.UUID
+}

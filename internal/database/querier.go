@@ -13,6 +13,7 @@ import (
 type Querier interface {
 	CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, error)
 	CreateFeedFollow(ctx context.Context, arg CreateFeedFollowParams) (CreateFeedFollowRow, error)
+	CreatePost(ctx context.Context, arg CreatePostParams) (Post, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteFeedFollow(ctx context.Context, arg DeleteFeedFollowParams) error
 	DeleteUsers(ctx context.Context) error
@@ -20,6 +21,7 @@ type Querier interface {
 	GetFeedFollowsForUser(ctx context.Context, userID uuid.UUID) ([]GetFeedFollowsForUserRow, error)
 	GetFeeds(ctx context.Context) ([]GetFeedsRow, error)
 	GetNextFeedToFetch(ctx context.Context) (Feed, error)
+	GetPostsForUser(ctx context.Context, arg GetPostsForUserParams) ([]Post, error)
 	GetUser(ctx context.Context, name string) (User, error)
 	GetUsers(ctx context.Context) ([]User, error)
 	MarkFeedFetched(ctx context.Context, id uuid.UUID) error

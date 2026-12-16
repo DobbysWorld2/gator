@@ -58,6 +58,7 @@ func fetchFeed(ctx context.Context, feedURL string) (*RSSFeed, error) {
 
 	for i := range feed.Channel.Item {
 		feed.Channel.Item[i].Title = html.UnescapeString(feed.Channel.Item[i].Title)
+		feed.Channel.Item[i].Link = html.UnescapeString(feed.Channel.Item[i].Link)
 		feed.Channel.Item[i].Description = html.UnescapeString(
 			feed.Channel.Item[i].Description,
 		)

@@ -6,6 +6,11 @@ import (
 	"fmt"
 	"log"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/lib/pq"
+
+	"blog_aggregator/internal/database"
 )
 
 func handlerAgg(s *state, cmd command) error {
@@ -53,6 +58,49 @@ func scrapeFeeds(s *state) {
 	}
 
 	for _, item := range rssFeed.Channel.Item {
-		fmt.Printf("%s\n", item.Title)
+		now := time.Now()
+		params := database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   now,
+			UpdatedAt:   now,
+			Title:       item.Title,
+			URL:         item.Link,
+			Description: item.Description,
+			PublishedAt: parsePublishedAt(item.PubDate, now),
+			FeedID:      feed.ID,
+		}
+
+		if _, err := s.db.CreatePost(ctx, params); err != nil {
+			var pqErr *pq.Error
+			if errors.As(err, &pqErr) && pqErr.Code == "23505" {
+				// Post URL already exists; ignore duplicates.
+				continue
+			}
+			log.Printf("error creating post %q from feed %s: %v", item.Title, feed.Name, err)
+		}
 	}
+}
+
+func parsePublishedAt(pubDate string, fallback time.Time) time.Time {
+	layouts := []string{
+		time.RFC1123Z,
+		time.RFC1123,
+		time.RFC822Z,
+		time.RFC822,
+		time.RFC3339,
+		time.RFC3339Nano,
+		"Mon, 2 Jan 2006 15:04:05 MST",
+		"Mon, 2 Jan 2006 15:04:05 -0700",
+		"2006-01-02T15:04:05Z07:00",
+		"2006-01-02 15:04:05",
+	}
+
+	for _, layout := range layouts {
+		if parsed, err := time.Parse(layout, pubDate); err == nil {
+			return parsed
+		}
+	}
+
+	log.Printf("unable to parse published date %q; using current time", pubDate)
+	return fallback
 }
