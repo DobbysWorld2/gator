@@ -14,6 +14,7 @@ type Querier interface {
 	CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, error)
 	CreateFeedFollow(ctx context.Context, arg CreateFeedFollowParams) (CreateFeedFollowRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteFeedFollow(ctx context.Context, arg DeleteFeedFollowParams) error
 	DeleteUsers(ctx context.Context) error
 	GetFeedByURL(ctx context.Context, url string) (Feed, error)
 	GetFeedFollowsForUser(ctx context.Context, userID uuid.UUID) ([]GetFeedFollowsForUserRow, error)
