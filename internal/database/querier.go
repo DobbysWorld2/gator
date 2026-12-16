@@ -19,8 +19,10 @@ type Querier interface {
 	GetFeedByURL(ctx context.Context, url string) (Feed, error)
 	GetFeedFollowsForUser(ctx context.Context, userID uuid.UUID) ([]GetFeedFollowsForUserRow, error)
 	GetFeeds(ctx context.Context) ([]GetFeedsRow, error)
+	GetNextFeedToFetch(ctx context.Context) (Feed, error)
 	GetUser(ctx context.Context, name string) (User, error)
 	GetUsers(ctx context.Context) ([]User, error)
+	MarkFeedFetched(ctx context.Context, id uuid.UUID) error
 }
 
 var _ Querier = (*Queries)(nil)
